@@ -1,0 +1,13 @@
+participant_name,participant_email,question,feedback,submitted_at
+Aarav Reddy,aarav@example.edu,What did you think of the workshop overall?,"The speaker explained transformer concepts very clearly, but the hands-on practical sessions were too short and rushed.",2026-11-10
+Meera Nair,meera@example.edu,What did you think of the workshop overall?,"Excellent subject knowledge from the instructor and very interactive Q&A. Loved the live RAG demo!",2026-11-10
+Rohan Verma,rohan@example.edu,What could be improved?,"The projector screen in Hall B was blurry from the back rows and the Wi-Fi kept disconnecting during the lab.",2026-11-10
+Sravani K,sravani@example.edu,What did you think of the workshop overall?,"వర్క్‌షాప్ చాలా బాగుంది, కానీ ప్రాక్టికల్ సెషన్ సమయం ఇంకా ఎక్కువ ఉంటే బాగుండేది.",2026-11-11
+Vikram Singh,vikram@example.edu,What did you think of the workshop overall?,"कार्यशाला बहुत उपयोगी थी, विशेष रूप से प्रैक्टिकल उदाहरण बहुत अच्छे थे, लेकिन समय प्रबंधन थोड़ा बेहतर हो सकता था।",2026-11-11
+Divya Iyer,divya@example.edu,Any suggestions for future sessions?,"Please share the starter GitHub repository and environment setup guide one day before the workshop so we don't waste 30 minutes installing packages.",2026-11-11
+Karthik Rao,karthik@example.edu,What did you think of the workshop overall?,"Average pacing in the morning session. The afternoon lab had good exercises though the mentor-to-student ratio was a bit low.",2026-11-12
+Sneha Patel,sneha@example.edu,What did you think of the workshop overall?,"The speaker explained transformer concepts very clearly, but the hands-on practical sessions were too short and rushed.",2026-11-12
+Pranav Joshi,pranav@example.edu,What could be improved?,"Too much theory in the first two hours and not enough time for debugging our Python notebooks.",2026-11-12
+Ananya Das,ananya@example.edu,What did you think of the workshop overall?,"Well organized event with clear slides and helpful teaching assistants during the lab.",2026-11-13
+Nikhil Gupta,nikhil@example.edu,What did you think of the workshop overall?,"",2026-11-13
+Anonymous,,Any suggestions for future sessions?,"Breakout rooms for beginner vs advanced learners would make the pace much smoother for everyone.",2026-11-13

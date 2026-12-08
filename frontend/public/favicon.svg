@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="zyraBubbleGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488" />
+      <stop offset="55%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M32 8C17.64 8 6 18.04 6 30.4C6 36.7 9.02 42.38 13.9 46.44L11.2 56L21.9 51.3C25.06 52.27 28.46 52.8 32 52.8C46.36 52.8 58 42.76 58 30.4C58 18.04 46.36 8 32 8Z"
+    fill="#FFFFFF"
+    stroke="url(#zyraBubbleGrad)"
+    stroke-width="4.5"
+    stroke-linejoin="round"
+  />
+  <rect x="19" y="29" width="4.5" height="12" rx="2.2" fill="#0F766E" />
+  <rect x="26.5" y="23" width="4.5" height="18" rx="2.2" fill="#0D9488" />
+  <rect x="34" y="19" width="4.5" height="22" rx="2.2" fill="#14B8A6" />
+  <rect x="41.5" y="25" width="4.5" height="16" rx="2.2" fill="#2DD4BF" />
+</svg>

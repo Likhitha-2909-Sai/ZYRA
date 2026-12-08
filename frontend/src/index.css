@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-[#F3FBF9] text-[#0F172A] dark:bg-[#071615] dark:text-[#ECFDF9] transition-colors duration-200;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  }
+}
+
+.mint-wave-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 80% 10%, rgba(45, 212, 191, 0.22), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 12% 88%, rgba(20, 184, 166, 0.16), transparent 60%),
+    linear-gradient(145deg, #F5FCFA 0%, #E7F7F3 48%, #FFFFFF 100%);
+}
+
+.dark .mint-wave-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 80% 10%, rgba(20, 184, 166, 0.14), transparent 60%),
+    linear-gradient(145deg, #071615 0%, #0A201E 55%, #071615 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(20, 184, 166, 0.2);
+}
+
+.dashboard-card {
+  @apply bg-white/90 dark:bg-[#0C2220]/95 backdrop-blur-sm border border-[#D4EDE8] dark:border-[#1B423F] rounded-2xl shadow-card;
+}
+
+.gradient-text-teal {
+  background: linear-gradient(120deg, #0D7A72 0%, #14B8A6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(13, 148, 136, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 148, 136, 0.5);
+}
