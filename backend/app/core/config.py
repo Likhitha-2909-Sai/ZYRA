@@ -15,7 +15,14 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
     SECRET_KEY: str = "change-me-in-production"
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "http://localhost:5174,"
+        "http://127.0.0.1:5174,"
+        "https://zyra-bu2wsmp9v-ctrla.vercel.app,"
+        "https://zyra-git-main-ctrla.vercel.app"
+    )
     CORS_ORIGIN_REGEX: str = ""
 
     DATABASE_URL: str = "sqlite:///./workshop_feedback.db"
