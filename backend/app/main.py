@@ -8,6 +8,7 @@ from sqlalchemy import text
 from app.api.routes import analysis, auth_settings, chat, comparisons, events, reports, uploads
 from app.core.config import get_settings
 from app.core.logging_config import setup_logging
+from app.core.security import init_firebase
 from app.database.session import Base, engine
 
 settings = get_settings()
@@ -45,6 +46,7 @@ async def lifespan(_app: FastAPI):
     _ensure_sqlite_migrations()
     settings.resolved_upload_dir
     settings.resolved_report_dir
+    init_firebase(settings)
     yield
 
 

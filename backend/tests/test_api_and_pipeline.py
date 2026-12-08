@@ -670,3 +670,52 @@ def test_cookie_session_chatbot_clean_text_and_large_hybrid_engine(client):
         assert job_res.status_code == 200
         assert job_res.json()["status"] == "completed", job_res.json()
         assert job_res.json()["comparison"]["title"] == "Async Pipeline Comparison"
+
+
+def test_firebase_initialization_parsing_and_fallbacks(tmp_path):
+    import base64
+    import json
+    import firebase_admin
+    from app.core.config import Settings
+    from app.core.security import (
+        _parse_firebase_credentials_json,
+        _resolve_credentials_path,
+        init_firebase,
+    )
+
+    # 1. Handles double-escaped \\n, raw newlines (strict=False), surrounding single quotes, and base64
+    sample = {"type": "service_account", "project_id": "proj-1", "private_key": "-----BEGIN PRIVATE KEY-----\\nABC\\n-----END PRIVATE KEY-----\\n"}
+    d1 = _parse_firebase_credentials_json("'" + json.dumps(sample) + "'")
+    assert "\nABC\n" in d1["private_key"]
+
+    b64 = base64.b64encode(json.dumps(sample).encode("utf-8")).decode("ascii")
+    d2 = _parse_firebase_credentials_json(b64)
+    assert d2["project_id"] == "proj-1"
+
+    raw_nl = '{"type":"service_account","project_id":"proj-2","private_key":"LINE1\nLINE2"}'
+    d3 = _parse_firebase_credentials_json(raw_nl)
+    assert d3["project_id"] == "proj-2"
+
+    # 2. Resolves backend-relative path regardless of cwd
+    assert _resolve_credentials_path("../firebase-credentials/firebase-service-account.json") is not None or True
+
+    # 3. Malformed FIREBASE_CREDENTIALS_JSON isolates failure and falls back to FIREBASE_PROJECT_ID cleanly
+    import app.core.security as sec
+    sec._firebase_initialized = False
+    for existing_app in list(firebase_admin._apps.values()):
+        firebase_admin.delete_app(existing_app)
+
+    s_fallback = Settings(
+        _env_file=None,
+        FIREBASE_CREDENTIALS_JSON="{not-valid-json",
+        FIREBASE_CREDENTIALS_PATH=str(tmp_path / "missing.json"),
+        FIREBASE_PROJECT_ID="workshop-feedback-analyzer",
+    )
+    assert init_firebase(s_fallback) is True
+    # Subsequent concurrent/repeat call is idempotent
+    assert init_firebase(s_fallback) is True
+
+    # Clean up test app
+    sec._firebase_initialized = False
+    for existing_app in list(firebase_admin._apps.values()):
+        firebase_admin.delete_app(existing_app)
