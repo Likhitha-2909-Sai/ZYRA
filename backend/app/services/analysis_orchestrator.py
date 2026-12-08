@@ -1,3 +1,4 @@
+import gc
 import logging
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -68,8 +69,16 @@ def run_full_analysis(
     llm = llm_client or LLMClient(settings)
     llm.ensure_configured()
 
-    valid_rows: List[Feedback] = (
-        db.query(Feedback)
+    valid_rows = (
+        db.query(
+            Feedback.feedback_id,
+            Feedback.question,
+            Feedback.original_response,
+            Feedback.normalized_response,
+            Feedback.translated_response,
+            Feedback.language,
+            Feedback.response_date,
+        )
         .filter(Feedback.upload_id == upload.upload_id, Feedback.is_valid.is_(True))
         .order_by(Feedback.created_at.asc())
         .all()
@@ -103,6 +112,7 @@ def run_full_analysis(
             target_language=target_language,
             progress_cb=_on_batch_progress,
         )
+        del batch_input
 
         working_records: List[Dict[str, Any]] = []
         lang_counts: Counter = Counter()
@@ -124,8 +134,11 @@ def run_full_analysis(
                     "is_highlight": s_res["is_highlight"],
                     "is_suggestion": s_res["is_suggestion"],
                     "suggestion_text": s_res.get("suggestion_text"),
+                    "response_date": row.response_date,
                 }
             )
+        del sent_outputs, valid_rows
+        gc.collect()
 
         agg = aggregate_sentiment_and_aspects(working_records)
         upload.progress_message = "Extracting semantic themes..."
@@ -138,10 +151,10 @@ def run_full_analysis(
         )
 
         feedback_updates = []
-        for row, rec, tname in zip(valid_rows, working_records, assigned_themes):
+        for rec, tname in zip(working_records, assigned_themes):
             rec["assigned_theme"] = tname
             upd: Dict[str, Any] = {
-                "feedback_id": row.feedback_id,
+                "feedback_id": rec["feedback_id"],
                 "overall_sentiment": rec["overall_sentiment"],
                 "sentiment_confidence": rec["confidence"],
                 "aspect_sentiments": rec["aspects"],
@@ -150,17 +163,26 @@ def run_full_analysis(
             if rec.get("translated_text"):
                 upd["translated_response"] = rec["translated_text"]
             feedback_updates.append(upd)
+        del assigned_themes
 
-        for i in range(0, len(feedback_updates), 5000):
-            db.bulk_update_mappings(Feedback, feedback_updates[i : i + 5000])
+        for i in range(0, len(feedback_updates), 2500):
+            db.bulk_update_mappings(Feedback, feedback_updates[i : i + 2500])
+        del feedback_updates
+        gc.collect()
 
-        # Sync in-memory valid_rows so _compute_temporal_results sees updated sentiment & assigned_theme
-        for row, rec in zip(valid_rows, working_records):
-            row.overall_sentiment = rec["overall_sentiment"]
-            row.assigned_theme = rec["assigned_theme"]
+        # Compute temporal metrics from dated records cleanly in low memory
+        class _TempRow:
+            __slots__ = ("response_date", "is_valid", "overall_sentiment", "assigned_theme")
+            def __init__(self, r: Dict[str, Any]):
+                self.response_date = r.get("response_date")
+                self.is_valid = True
+                self.overall_sentiment = r.get("overall_sentiment")
+                self.assigned_theme = r.get("assigned_theme")
 
+        dated_proxy = [_TempRow(r) for r in working_records if r.get("response_date") is not None]
         keywords_data = extract_keywords_and_phrases(working_records)
-        temporal_data = _compute_temporal_results(valid_rows)
+        temporal_data = _compute_temporal_results(dated_proxy)
+        del dated_proxy
 
         upload.progress_message = "Generating complaints, highlights & recommendations..."
         db.commit()

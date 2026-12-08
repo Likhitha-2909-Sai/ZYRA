@@ -21,33 +21,29 @@ def generate_complaints_highlights_and_recommendations(
     """
     llm.ensure_configured()
 
-    negative_or_mixed = [
-        {
-            "theme": r.get("assigned_theme"),
-            "sentiment": r.get("overall_sentiment"),
-            "text": (r.get("translated_text") or r["original_response"])[:160],
-        }
-        for r in records
-        if r.get("overall_sentiment") in {"negative", "mixed"} or r.get("is_complaint")
-    ]
+    negative_or_mixed: List[Dict[str, Any]] = []
+    positives: List[Dict[str, Any]] = []
+    suggestions_raw: List[Dict[str, Any]] = []
 
-    positives = [
-        {
-            "theme": r.get("assigned_theme"),
-            "text": (r.get("translated_text") or r["original_response"])[:140],
-        }
-        for r in records
-        if r.get("overall_sentiment") == "positive" or r.get("is_highlight")
-    ]
-
-    suggestions_raw = [
-        {
-            "theme": r.get("assigned_theme"),
-            "suggestion": (r.get("suggestion_text") or r.get("translated_text") or r["original_response"])[:140],
-        }
-        for r in records
-        if r.get("is_suggestion")
-    ]
+    for r in records:
+        if len(negative_or_mixed) < 18 and (r.get("overall_sentiment") in {"negative", "mixed"} or r.get("is_complaint")):
+            negative_or_mixed.append({
+                "theme": r.get("assigned_theme"),
+                "sentiment": r.get("overall_sentiment"),
+                "text": (r.get("translated_text") or r["original_response"])[:160],
+            })
+        if len(positives) < 14 and (r.get("overall_sentiment") == "positive" or r.get("is_highlight")):
+            positives.append({
+                "theme": r.get("assigned_theme"),
+                "text": (r.get("translated_text") or r["original_response"])[:140],
+            })
+        if len(suggestions_raw) < 14 and r.get("is_suggestion"):
+            suggestions_raw.append({
+                "theme": r.get("assigned_theme"),
+                "suggestion": (r.get("suggestion_text") or r.get("translated_text") or r["original_response"])[:140],
+            })
+        if len(negative_or_mixed) >= 18 and len(positives) >= 14 and len(suggestions_raw) >= 14:
+            break
 
     system_prompt = (
         "You are an academic and corporate workshop analytics advisor. "

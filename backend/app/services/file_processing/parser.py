@@ -118,16 +118,26 @@ def _parse_docx_to_dataframe(file_path: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def load_feedback_dataframe(file_path: Path, file_type: str) -> pd.DataFrame:
+def load_feedback_dataframe(
+    file_path: Path,
+    file_type: str,
+    preview_limit: int | None = None,
+) -> pd.DataFrame:
     ft = file_type.lower()
     if ft == "csv":
+        read_kw: Dict[str, Any] = {"low_memory": False}
+        if preview_limit and preview_limit > 0:
+            read_kw["nrows"] = preview_limit
         try:
-            df = pd.read_csv(file_path, encoding="utf-8", low_memory=False)
+            df = pd.read_csv(file_path, encoding="utf-8", **read_kw)
         except UnicodeDecodeError:
-            df = pd.read_csv(file_path, encoding="latin-1", low_memory=False)
+            df = pd.read_csv(file_path, encoding="latin-1", **read_kw)
         return _clean_dataframe(df)
     if ft in {"xls", "xlsx"}:
-        df = pd.read_excel(file_path)
+        read_kw = {}
+        if preview_limit and preview_limit > 0:
+            read_kw["nrows"] = preview_limit
+        df = pd.read_excel(file_path, **read_kw)
         return _clean_dataframe(df)
     if ft == "pdf":
         return _clean_dataframe(_parse_pdf_to_dataframe(file_path))

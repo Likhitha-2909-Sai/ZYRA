@@ -50,7 +50,7 @@ export const UploadPage: React.FC = () => {
       if (!mountedRef.current) return;
       let up: UploadRecord;
       try {
-        const statusRes = await api.get<UploadPreview>(`/uploads/${uploadId}`);
+        const statusRes = await api.get<UploadPreview>(`/uploads/${uploadId}?include_preview=false`);
         up = statusRes.data.upload;
         pollFailures = 0;
       } catch (err) {

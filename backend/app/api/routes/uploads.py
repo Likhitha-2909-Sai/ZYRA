@@ -2,7 +2,7 @@ import uuid
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -265,8 +265,10 @@ def confirm_upload_mapping(
         }
         for rec in records
     ]
-    for i in range(0, len(mappings), 5000):
-        db.bulk_insert_mappings(Feedback, mappings[i : i + 5000])
+    del records, df
+    for i in range(0, len(mappings), 2500):
+        db.bulk_insert_mappings(Feedback, mappings[i : i + 2500])
+    del mappings
 
     upload.column_mapping = mapping_dict
     upload.row_count = stats["row_count"]
@@ -298,6 +300,7 @@ def list_uploads(
 @router.get("/{upload_id}", response_model=UploadPreviewOut)
 def get_upload_detail(
     upload_id: str,
+    include_preview: bool = Query(default=True),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -305,8 +308,8 @@ def get_upload_detail(
     file_path = Path(upload.stored_path)
     preview_rows = []
     columns = upload.detected_columns or []
-    if file_path.exists():
-        df = load_feedback_dataframe(file_path, upload.file_type)
+    if include_preview and upload.processing_status == "uploaded" and file_path.exists():
+        df = load_feedback_dataframe(file_path, upload.file_type, preview_limit=12)
         columns = list(df.columns)
         preview_rows = dataframe_preview(df, limit=12)
     return UploadPreviewOut(

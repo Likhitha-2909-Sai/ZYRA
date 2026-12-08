@@ -265,11 +265,15 @@ def extract_themes(
 def extract_keywords_and_phrases(records: List[Dict[str, Any]], top_n: int = 30) -> Dict[str, Any]:
     """
     Extracts word frequency (for Word Cloud) and meaningful phrases (bigrams/trigrams)
-    using stop-word removal. Clearly distinct from semantic theme analysis.
+    using stop-word removal. Bounded stride sampling above 20k rows keeps RAM minimal.
     """
+    sample = records
+    if len(records) > 20000:
+        step = max(1, len(records) // 20000)
+        sample = records[::step][:20000]
     texts = [
         (r.get("translated_text") or r.get("normalized_response") or r["original_response"]).lower()
-        for r in records
+        for r in sample
     ]
     word_counts: Counter = Counter()
     phrase_counts: Counter = Counter()
